@@ -1,0 +1,12 @@
+# Cloudflare Pages: response headers (ye file khud serve nahi hoti).
+# Vite ki files ke naam mein hash hota hai, isliye lamba cache safe hai.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
