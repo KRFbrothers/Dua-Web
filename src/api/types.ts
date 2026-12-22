@@ -47,7 +47,7 @@ export interface WebSource {
 
 export type Source = PdfSource | WebSource | ({ kind: string } & Record<string, unknown>);
 
-/** `approval_required` event (PR 2 mein Approve/Reject card banega). */
+/** `approval_required` event: /mail ya /event ne graph roka, Approve/Reject ka intezaar. */
 export interface ApprovalRequired {
   action_id: string;
   kind: "gmail_draft" | "calendar_event" | string;
@@ -62,3 +62,6 @@ export type RunEvent =
   | { type: "approval_required"; approval: ApprovalRequired }
   | { type: "error"; message: string }
   | { type: "done"; threadId?: string; status?: string };
+
+/** Approve/Reject (POST /v1/threads/{id}/runs/resume). Backend: app/api/schemas.py ResumeRequest. */
+export type Decision = "approve" | "reject";

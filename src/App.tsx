@@ -68,6 +68,7 @@ function ChatApp() {
           historyError={chat.historyError}
           sending={chat.sending}
           onSend={(text) => void chat.send(text)}
+          onDecide={(id, decision) => void chat.decide(id, decision)}
         />
       </div>
     </div>
