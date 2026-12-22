@@ -3,7 +3,7 @@
 Personal LangGraph agent (backend: `KRFbrothers/LangGraph`, Cloud Run) ka web UI.
 Vite + React + TypeScript + Tailwind. Free hosting: Cloudflare Pages ya Vercel.
 
-## Abhi kya hai (PR 1)
+## Abhi kya hai (PR 1 + PR 2)
 
 - Google Sign-In (sirf owner) -> backend JWT. `401` aaya to logout aur login page.
 - Sidebar: `GET /v1/threads`, "Nayi chat".
@@ -11,7 +11,13 @@ Vite + React + TypeScript + Tailwind. Free hosting: Cloudflare Pages ya Vercel.
 - Cold start: 2 second se zyada lage to "Agent wake up ho raha hai...".
 - Markdown safe hai: raw HTML render nahi hota, `javascript:` links hat jaate hain.
 
-Baad mein: PR 2 (Approve/Reject card, command bar), PR 3 (Brief, PDFs, Drive sync, PWA, deploy config).
+- `/mail` aur `/event`: `approval_required` aane par chat mein Approve/Reject card. Button `POST /v1/threads/{id}/runs/resume` bhejta hai.
+  Ek action par sirf ek request (double-click lock). Expiry (15 min) ki line dikhti hai. 409 (purana ya pehle se decide) aur 503 (server par write band) par card saaf message ke saath band ho jaata hai. Naya message bhejte hi purana khula card band.
+- Composer ke upar quick command chips: `/pdf`, `/web`, `/dono`, `/task`, `/mail`, `/event`.
+
+Pata hai: page reload karne par khula Approve card wapas nahi dikhta (backend abhi khula approval padhne ka endpoint nahi deta). Tab Telegram ya test page se Approve karo, ya command dobara bhejo.
+
+Baad mein: PR 3 (Brief, PDFs, Drive sync, PWA, deploy config).
 
 ## Local chalana
 

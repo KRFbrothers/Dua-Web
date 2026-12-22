@@ -6,7 +6,7 @@ vi.mock("../config", () => ({
 }));
 
 import { ApiError, SLOW_AFTER_MS, apiFetch, apiJson, onWakingChange } from "../api/client";
-import { createThread, listThreads, loginWithGoogle, streamRun } from "../api/threads";
+import { createThread, listThreads, loginWithGoogle, resumeRun, streamRun } from "../api/threads";
 import { loadSession, saveSession } from "../auth/session";
 import type { RunEvent } from "../api/types";
 
@@ -106,5 +106,41 @@ describe("streamRun", () => {
     fetchMock.mockResolvedValue(new Response(""));
     await streamRun("a/b", "x", () => {});
     expect(fetchMock.mock.calls[0]![0]).toBe("https://api.test/v1/threads/a%2Fb/runs/stream");
+  });
+});
+
+describe("resumeRun", () => {
+  it("posts action_id, decision and client=web, then streams the confirmation", async () => {
+    saveSession("jwt", 60);
+    const body = 'event: token\ndata: {"text":"Draft ban gaya."}\n\nevent: done\ndata: {"thread_id":"t1","status":"done"}\n\n';
+    fetchMock.mockResolvedValue(new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+    const events: RunEvent[] = [];
+    await resumeRun("t1", "abcdefghij0123456789", "approve", (e) => events.push(e));
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe("https://api.test/v1/threads/t1/runs/resume");
+    expect(init.method).toBe("POST");
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer jwt");
+    expect(JSON.parse(init.body)).toEqual({ action_id: "abcdefghij0123456789", decision: "approve", client: "web" });
+    expect(events).toEqual([
+      { type: "token", text: "Draft ban gaya." },
+      { type: "done", threadId: "t1", status: "done" },
+    ]);
+  });
+
+  it("throws ApiError with the server detail on 409 (stale action)", async () => {
+    saveSession("jwt", 60);
+    fetchMock.mockResolvedValue(jsonResponse({ detail: "Pehle hi ho chuka (Approve)." }, 409));
+    const onEvent = vi.fn();
+    await expect(resumeRun("t1", "abcdefghij0123456789", "reject", onEvent)).rejects.toMatchObject({
+      status: 409,
+      message: "Pehle hi ho chuka (Approve).",
+    });
+    expect(onEvent).not.toHaveBeenCalled();
+  });
+
+  it("throws ApiError 503 when write is off on the server", async () => {
+    saveSession("jwt", 60);
+    fetchMock.mockResolvedValue(jsonResponse({ detail: "Write band hai." }, 503));
+    await expect(resumeRun("t1", "abcdefghij0123456789", "approve", () => {})).rejects.toMatchObject({ status: 503 });
   });
 });

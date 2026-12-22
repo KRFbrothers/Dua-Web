@@ -1,8 +1,17 @@
 import type { UiMessage } from "../hooks/useChat";
 import { Markdown } from "./Markdown";
 import { SourceChips } from "./SourceChips";
+import { ApprovalCard } from "./ApprovalCard";
+import type { Decision } from "../api/types";
 
-export function MessageBubble({ message }: { message: UiMessage }) {
+interface Props {
+  message: UiMessage;
+  /** true = koi run chal raha hai (Approve/Reject band). */
+  busy?: boolean;
+  onDecide?: (messageId: string, decision: Decision) => void;
+}
+
+export function MessageBubble({ message, busy = false, onDecide }: Props) {
   const isUser = message.role === "user";
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
@@ -24,13 +33,12 @@ export function MessageBubble({ message }: { message: UiMessage }) {
         ) : null}
 
         {message.approval && (
-          <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            <p className="font-medium">Approval chahiye</p>
-            <p className="mt-1 whitespace-pre-wrap break-words">{message.approval.preview}</p>
-            <p className="mt-2 text-xs text-amber-700">
-              Approve/Reject button agle update (PR 2) mein aayega. Abhi Telegram ya test page se karo.
-            </p>
-          </div>
+          <ApprovalCard
+            approval={message.approval}
+            state={message.approvalState ?? { phase: "pending" }}
+            busy={busy}
+            onDecide={(d) => onDecide?.(message.id, d)}
+          />
         )}
         {message.sources && <SourceChips sources={message.sources} />}
         {message.error && (
