@@ -153,7 +153,7 @@ describe("brief API", () => {
   });
 
   it("regenerates with force=true via POST", async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ brief: { day: "2026-12-23", text: "x" }, cached: false }));
+    fetchMock.mockImplementation(async () => jsonResponse({ brief: { day: "2026-12-23", text: "x" }, cached: false }));
     await runMorningBrief(true);
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("https://api.test/v1/jobs/morning-brief?force=true");
