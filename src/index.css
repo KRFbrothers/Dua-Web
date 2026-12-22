@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+/* Assistant jawab ka Markdown (Tailwind preflight sab styles hata deta hai). */
+.markdown > * + * { margin-top: 0.6em; }
+.markdown ul { list-style: disc; padding-left: 1.25rem; }
+.markdown ol { list-style: decimal; padding-left: 1.25rem; }
+.markdown li + li { margin-top: 0.2em; }
+.markdown h1, .markdown h2, .markdown h3 { font-weight: 600; }
+.markdown strong { font-weight: 600; }
+.markdown code { background: #f1f5f9; border-radius: 0.25rem; padding: 0.05em 0.3em; font-size: 0.9em; }
+.markdown pre { background: #0f172a; color: #e2e8f0; border-radius: 0.5rem; padding: 0.75rem; overflow-x: auto; }
+.markdown pre code { background: transparent; padding: 0; color: inherit; }
+.markdown blockquote { border-left: 3px solid #cbd5e1; padding-left: 0.75rem; color: #475569; }
+.markdown p, .markdown li { overflow-wrap: anywhere; }
+
+/* "Soch raha hai" teen dots */
+.typing { display: inline-flex; gap: 4px; padding: 6px 0; }
+.typing span { width: 6px; height: 6px; border-radius: 9999px; background: #94a3b8; animation: blink 1.2s infinite ease-in-out; }
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .typing span { animation: none; } }
